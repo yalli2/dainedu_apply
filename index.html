@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAINEDU 수강 신청</title>
+<meta name="description" content="다인원격평생교육직업학원(DAINEDU) 스페인어·영어 수강 신청서">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --blue:#2F6FED; --orange:#F28C28; --purple:#8A4FD8; --green:#2DB37A;
+    --ink:#1B1F2A; --sub:#5B6475; --line:#E3E7EF; --bg:#F6F8FC; --card:#FFFFFF;
+    --err:#D93F3F; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+
+  /* 상단 */
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .bar{display:flex;gap:4px}
+  .bar span{width:10px;height:10px;border-radius:50%}
+  .brand b{letter-spacing:.14em;font-size:15px}
+  h1{font-size:30px;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
+  .lead{color:var(--sub);margin:0 0 28px;font-size:16px}
+
+  /* 진행 단계 */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 28px;padding:0;list-style:none}
+  .steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;font-size:14px}
+  .steps .n{display:inline-flex;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:700;
+            font-size:13px;align-items:center;justify-content:center;margin-bottom:6px}
+  .steps li:nth-child(1) .n{background:var(--blue)}
+  .steps li:nth-child(2) .n{background:var(--orange)}
+  .steps li:nth-child(3) .n{background:var(--purple)}
+  .steps li:nth-child(4) .n{background:var(--green)}
+  .steps strong{display:block;font-size:15px}
+  .steps small{color:var(--sub);font-size:13px;line-height:1.45;display:block}
+
+  /* 폼 */
+  form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px}
+  fieldset{border:0;margin:0 0 26px;padding:0}
+  legend{font-size:17px;font-weight:700;margin-bottom:14px;padding:0}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{margin-bottom:16px}
+  label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .req{color:var(--err);margin-left:2px}
+  .hint{font-size:13px;color:var(--sub);margin-top:5px}
+  input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;
+    border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;outline:none;transition:border-color .15s}
+  textarea{min-height:110px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+  .invalid{border-color:var(--err)!important}
+  .msg{font-size:13px;color:var(--err);margin-top:5px;display:none}
+  .field.has-err .msg{display:block}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{margin:0;font-weight:500;font-size:15px;cursor:pointer}
+  .chips input{position:absolute;opacity:0;pointer-events:none}
+  .chips span{display:inline-block;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;transition:.15s}
+  .chips input:checked + span{border-color:var(--blue);background:#EEF4FF;color:var(--blue);font-weight:700}
+  .chips input:focus-visible + span{outline:2px solid var(--blue);outline-offset:2px}
+
+  .consent{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--sub)}
+  .consent table{width:100%;border-collapse:collapse;margin:6px 0 4px}
+  .consent th,.consent td{text-align:left;padding:5px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+  .consent th{width:92px;color:var(--ink);font-weight:600}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px;font-weight:600;cursor:pointer}
+  .check input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+  button{width:100%;font:inherit;font-size:17px;font-weight:700;color:#fff;background:var(--blue);
+         border:0;border-radius:12px;padding:16px;cursor:pointer;transition:filter .15s}
+  button:hover{filter:brightness(1.06)}
+  button:disabled{opacity:.6;cursor:wait}
+  .note{font-size:13px;color:var(--sub);text-align:center;margin-top:12px}
+
+  /* 완료 화면 */
+  .done{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:40px 24px;text-align:center}
+  .done .ok{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:34px;
+            display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .done h2{margin:0 0 8px;font-size:24px}
+  .done p{color:var(--sub);margin:0 0 6px}
+  .done .again{display:inline-block;margin-top:20px;color:var(--blue);font-weight:700;text-decoration:none}
+  .alert{display:none;background:#FFF1F1;border:1px solid #F5C2C2;color:#A12B2B;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+
+  footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center;line-height:1.8}
+  footer a{color:var(--sub)}
+
+  @media (max-width:600px){
+    h1{font-size:25px}
+    .steps{grid-template-columns:1fr 1fr}
+    .row{grid-template-columns:1fr;gap:0}
+    form{padding:22px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand" aria-label="DAINEDU">
+    <div class="bar" aria-hidden="true">
+      <span style="background:var(--blue)"></span><span style="background:var(--orange)"></span>
+      <span style="background:var(--purple)"></span><span style="background:var(--green)"></span>
+    </div>
+    <b>DAINEDU</b>
+  </div>
+
+  <h1>수강 신청</h1>
+  <p class="lead">신청서를 남겨 주시면 확인 후 연락드리고, 수강료는 <b>결제선생 모바일 청구서</b>(카카오 알림톡·문자)로 보내 드립니다.</p>
+
+  <ol class="steps">
+    <li><span class="n">1</span><strong>신청서 작성</strong><small>지금 이 페이지</small></li>
+    <li><span class="n">2</span><strong>상담·확인</strong><small>과정·일정 안내 연락</small></li>
+    <li><span class="n">3</span><strong>청구서 결제</strong><small>알림톡 링크로 카드·간편결제</small></li>
+    <li><span class="n">4</span><strong>수강 시작</strong><small>학습 안내 발송</small></li>
+  </ol>
+
+  <form id="applyForm" novalidate>
+    <div class="alert" id="alert" role="alert"></div>
+
+    <fieldset>
+      <legend>수강생 정보</legend>
+      <div class="row">
+        <div class="field">
+          <label for="student">수강생 이름<span class="req">*</span></label>
+          <input type="text" id="student" name="student" autocomplete="name" required>
+          <div class="msg">수강생 이름을 입력해 주세요.</div>
+        </div>
+        <div class="field">
+          <label for="studentType">구분<span class="req">*</span></label>
+          <select id="studentType" name="studentType" required>
+            <option value="">선택해 주세요</option>
+            <option>초등학생</option>
+            <option>중학생</option>
+            <option>고등학생</option>
+            <option>대학생</option>
+            <option>성인(일반)</option>
+            <option>기업·기관 단체</option>
+          </select>
+          <div class="msg">구분을 선택해 주세요.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">이메일</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="example@email.com">
+        <div class="msg">이메일 형식을 확인해 주세요.</div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>결제하실 분 (청구서 받을 분)</legend>
+      <div class="row">
+        <div class="field">
+          <label for="payer">이름<span class="req">*</span></label>
+          <input type="text" id="payer" name="payer" placeholder="본인 또는 학부모님 성함" required>
+          <div class="msg">결제하실 분 이름을 입력해 주세요.</div>
+        </div>
+        <div class="field">
+          <label for="phone">휴대폰 번호<span class="req">*</span></label>
+          <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13" required>
+          <div class="msg">휴대폰 번호를 정확히 입력해 주세요.</div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:-6px">이 번호로 결제선생 청구서(알림톡)가 발송됩니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>수강 희망 내용</legend>
+      <div class="field">
+        <label for="course">희망 과정<span class="req">*</span></label>
+        <select id="course" name="course" required>
+          <option value="">선택해 주세요</option>
+          <optgroup label="스페인어 · 기초">
+            <option>기초 스페인어 문법 (3개월)</option>
+            <option>여행 스페인어</option>
+          </optgroup>
+          <optgroup label="스페인어 · DELE">
+            <option>DELE A1</option>
+            <option>DELE A2</option>
+            <option>DELE B1</option>
+            <option>DELE B2</option>
+          </optgroup>
+          <optgroup label="스페인어 · 어학시험">
+            <option>FLEX 스페인어</option>
+            <option>SNULT 스페인어</option>
+          </optgroup>
+          <optgroup label="스페인어 · Gramática del Uso">
+            <option>Gramática del Uso 초급</option>
+            <option>Gramática del Uso 중급</option>
+            <option>Gramática del Uso 고급</option>
+          </optgroup>
+          <optgroup label="기타">
+            <option>영어 과정</option>
+            <option>잘 모르겠어요 (상담 후 결정)</option>
+          </optgroup>
+        </select>
+        <div class="msg">희망 과정을 선택해 주세요.</div>
+      </div>
+
+      <div class="field">
+        <label>수업 방식<span class="req">*</span></label>
+        <div class="chips" id="formatGroup">
+          <label><input type="radio" name="format" value="온라인 인강(셀프 학습)" required><span>온라인 인강</span></label>
+          <label><input type="radio" name="format" value="1:1 화상 수업"><span>1:1 화상 수업</span></label>
+          <label><input type="radio" name="format" value="그룹 화상 수업"><span>그룹 화상 수업</span></label>
+          <label><input type="radio" name="format" value="방문·출강 수업"><span>방문·출강</span></label>
+        </div>
+        <div class="msg">수업 방식을 선택해 주세요.</div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="start">희망 시작일</label>
+          <input type="date" id="start" name="start">
+        </div>
+        <div class="field">
+          <label for="level">현재 실력</label>
+          <select id="level" name="level">
+            <option value="">선택해 주세요</option>
+            <option>처음 배워요</option>
+            <option>기초 단어·인사 정도</option>
+            <option>간단한 대화 가능</option>
+            <option>중급 이상</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="message">문의·요청 사항</label>
+        <textarea id="message" name="message" placeholder="목표 시험 일정, 가능한 수업 요일·시간 등 자유롭게 적어 주세요."></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>개인정보 수집·이용 동의</legend>
+      <div class="consent">
+        <table>
+          <tr><th>수집 항목</th><td>수강생 이름·구분, 이메일, 결제자 이름·휴대폰 번호, 수강 희망 내용</td></tr>
+          <tr><th>이용 목적</th><td>수강 상담, 수강료 청구서(결제선생) 발송, 수강 안내</td></tr>
+          <tr><th>보유 기간</th><td>상담 종료 후 1년 (수강 시에는 수강 종료 후 관계 법령에 따른 기간)</td></tr>
+        </table>
+        동의하지 않으실 수 있으나, 동의하지 않으면 수강 신청이 어렵습니다.
+      </div>
+      <div class="field" style="margin:0">
+        <label class="check"><input type="checkbox" id="agree" name="agree" value="동의" required> 개인정보 수집·이용에 동의합니다.<span class="req">*</span></label>
+        <div class="msg">개인정보 수집·이용에 동의해 주세요.</div>
+      </div>
+    </fieldset>
+
+    <!-- 스팸 방지용 (사람에게는 보이지 않음) -->
+    <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <button type="submit" id="submitBtn">수강 신청하기</button>
+    <p class="note">신청 후 1~2일(영업일) 안에 연락드립니다.</p>
+  </form>
+
+  <div class="done" id="done" role="status" aria-live="polite">
+    <div class="ok" aria-hidden="true">✓</div>
+    <h2>신청이 접수되었습니다</h2>
+    <p><b id="doneName"></b>님, 감사합니다.</p>
+    <p>확인 후 연락드리고, 수강료 청구서는 <b id="donePhone"></b> 번호로 보내 드립니다.</p>
+    <a href="#" class="again" id="again">다른 신청 작성하기</a>
+  </div>
+
+  <footer>
+    다인원격평생교육직업학원 (DAINEDU)<br>
+    <a href="tel:031-429-0701">031-429-0701</a> · <a href="mailto:admin@dainedu.net">admin@dainedu.net</a> · <a href="https://www.dainedu.net" target="_top">www.dainedu.net</a>
+  </footer>
+</div>
+
+<script>
+/* ▼ 구글 Apps Script 웹 앱 주소를 여기에 붙여 넣으세요 (설치 안내 참고) */
+const ENDPOINT = "";
+
+(function(){
+  const form = document.getElementById('applyForm');
+  const btn = document.getElementById('submitBtn');
+  const alertBox = document.getElementById('alert');
+  const phone = document.getElementById('phone');
+
+  // 휴대폰 번호 자동 하이픈
+  phone.addEventListener('input', () => {
+    const d = phone.value.replace(/\D/g,'').slice(0,11);
+    phone.value = d.length < 4 ? d : d.length < 8 ? d.slice(0,3)+'-'+d.slice(3)
+      : d.slice(0,3)+'-'+d.slice(3, d.length===10?6:7)+'-'+d.slice(d.length===10?6:7);
+  });
+
+  // 오늘 이전 날짜 막기
+  const t = new Date(); t.setMinutes(t.getMinutes()-t.getTimezoneOffset());
+  document.getElementById('start').min = t.toISOString().slice(0,10);
+
+  function setErr(el, bad){
+    const f = el.closest('.field'); if(!f) return;
+    f.classList.toggle('has-err', bad);
+    if (el.matches('input:not([type=radio]):not([type=checkbox]),select,textarea')) el.classList.toggle('invalid', bad);
+  }
+
+  function validate(){
+    let first = null;
+    const check = (el, bad) => { setErr(el, bad); if (bad && !first) first = el; };
+    check(form.student, !form.student.value.trim());
+    check(form.studentType, !form.studentType.value);
+    check(form.email, !!form.email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value));
+    check(form.payer, !form.payer.value.trim());
+    check(phone, !/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone.value));
+    check(form.course, !form.course.value);
+    const fmt = form.querySelector('input[name=format]:checked');
+    check(document.querySelector('#formatGroup input'), !fmt);
+    check(form.agree, !form.agree.checked);
+    if (first) first.focus();
+    return !first;
+  }
+
+  form.addEventListener('input', e => { if (e.target.closest('.has-err')) setErr(e.target, false); });
+  form.addEventListener('change', e => { if (e.target.closest('.has-err')) setErr(e.target, false); });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    alertBox.style.display = 'none';
+    if (!validate()) return;
+    if (form.website.value) return; // 스팸
+
+    if (!ENDPOINT) {
+      alertBox.textContent = '접수 주소가 아직 설정되지 않았습니다. 031-429-0701 또는 admin@dainedu.net으로 연락 부탁드립니다.';
+      alertBox.style.display = 'block';
+      return;
+    }
+
+    const data = new URLSearchParams(new FormData(form));
+    data.set('page', location.href);
+    btn.disabled = true; btn.textContent = '접수 중…';
+    try {
+      await fetch(ENDPOINT, { method:'POST', mode:'no-cors', body:data });
+      document.getElementById('doneName').textContent = form.payer.value.trim();
+      document.getElementById('donePhone').textContent = phone.value;
+      form.style.display = 'none';
+      document.getElementById('done').style.display = 'block';
+      window.scrollTo({top:0, behavior:'smooth'});
+      try { parent.postMessage({dainedu:'apply-submitted'}, '*'); } catch(_) {}
+    } catch(err) {
+      alertBox.textContent = '전송 중 문제가 생겼습니다. 잠시 후 다시 시도하시거나 031-429-0701로 연락 주세요.';
+      alertBox.style.display = 'block';
+    } finally {
+      btn.disabled = false; btn.textContent = '수강 신청하기';
+    }
+  });
+
+  document.getElementById('again').addEventListener('click', e => {
+    e.preventDefault();
+    form.reset();
+    document.getElementById('done').style.display = 'none';
+    form.style.display = 'block';
+  });
+})();
+</script>
+</body>
+</html>
